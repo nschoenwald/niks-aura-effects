@@ -96,6 +96,14 @@
                 "Hint": "Indique si les régions des auras doivent mettre en évidence les formes réelles ou les cases de grille couvertes.",
                 "Name": "Mode de mise en évidence des auras"
             },
+            "IgnoreElevation": {
+                "Hint": "Si activé, les auras atteignent n'importe quelle hauteur, comme auparavant. Par défaut, un token ne reçoit une aura que s'il se trouve dans le rayon de l'aura au-dessus ou en dessous du token source.",
+                "Name": "Ignorer l'élévation pour les auras"
+            },
+            "PaladinAuras": {
+                "Hint": "Configure automatiquement les auras : l'Aura de protection du paladin et les aptitudes qui agissent à l'intérieur, les traits de créature comme Aura d'autorité ou Brigade des morts-vivants lorsqu'un acteur les obtient, et les sorts d'aura comme Esprits gardiens ou Passage sans trace une fois leur effet appliqué au lanceur de sorts.",
+                "Name": "Auras automatiques (D&D 5e)"
+            },
             "PreferLatest": {
                 "Hint": "Si activé, l'instance la plus récente d'une aura non cumulable est privilégiée s'il n'y a pas de « meilleure » aura. Par défaut, en cas d'égalité, l'effet existant l'emporte.",
                 "Name": "Privilégier l'aura la plus récente"

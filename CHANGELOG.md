@@ -2,6 +2,10 @@
 
 All notable changes to Nik's Aura Effects are documented in this file.
 
+## [14.9.1] — 2026-11-30
+### Changed
+- **French translation**: 4 more strings reviewed by Kameleau: the elevation and automatic aura settings. Thank you!
+
 ## [14.9.0] — 2026-11-27
 ### Added
 - **Automatic auras stay up to date (D&D 5e)**: When an update changes how an automatic aura is set up (for example its radius, its conditions, who it reaches, or the bonuses of an effect the module created), existing characters and creatures get the change the next time a GM logs in. Features and spells that newly get an automatic aura are set up then too. Anything you changed yourself on such an aura stays as you set it. The first GM login after this update goes through all actors once.
