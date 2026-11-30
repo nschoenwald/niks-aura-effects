@@ -2,6 +2,10 @@
 
 All notable changes to Nik's Aura Effects are documented in this file.
 
+## [14.9.2] — 2026-11-30
+### Changed
+- **Foundry 14.371**: Verified with Foundry 14.371. Nothing else changes.
+
 ## [14.9.1] — 2026-11-30
 ### Changed
 - **French translation**: 4 more strings reviewed by Kameleau: the elevation and automatic aura settings. Thank you!
