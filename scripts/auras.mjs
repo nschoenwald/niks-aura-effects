@@ -137,8 +137,8 @@ function aurasInvolved(tokens) {
 
 /**
  * A small helper function to determine whether an active GM is present and warn the user if not. The warning only
- * shows when auras are actually involved; otherwise there is nothing to miss, and the active GM refreshes all live
- * scenes on login anyway.
+ * shows when an aura itself changes, or a token on a scene with auras; other changes (non-aura effects, actor updates)
+ * only refresh conditionals, and the active GM refreshes all live scenes on login anyway.
  * @param {boolean} [involved=true]   Whether the change at hand involves auras
  * @returns {User}
  */
@@ -256,7 +256,8 @@ async function addRemoveEffect(effect, options, userId) {
   if (game.user.id !== userId) return;
   const tokens = getActorTokens(effect.target);
   if (!tokens.length) return;
-  if (!checkActiveGM(aurasInvolved(tokens))) return;
+  // Only warn when the effect is an aura; other effects merely refresh conditionals, which the GM catches up on login
+  if (!checkActiveGM(effect.type === "auraeffects.aura")) return;
   scheduleActorRefresh(effect.target);
 }
 
@@ -277,7 +278,8 @@ async function updateActiveEffect(effect, updates, options, userId) {
     if (!(effect.target instanceof Actor)) return;
     const tokens = getActorTokens(effect.target);
     if (!tokens.length) return;
-    if (!checkActiveGM(aurasInvolved(tokens))) return;
+    // Not an aura: no warning, see addRemoveEffect
+    if (!checkActiveGM(false)) return;
     // The effect may change the actor's own statuses, which conditional scripts of the auras it emits can check
     scheduleActorRefresh(effect.target);
     return;
@@ -349,7 +351,8 @@ async function updateActor(actor, updates, options, userId) {
   if (game.user.id !== userId) return;
   const tokens = getActorTokens(actor);
   if (!tokens.length) return;
-  if (!checkActiveGM(aurasInvolved(tokens))) return;
+  // No warning: actor updates (hit points etc.) only refresh conditionals and formula radii
+  if (!checkActiveGM(false)) return;
   scheduleActorRefresh(actor);
 }
 
@@ -363,7 +366,7 @@ async function refreshForItem(item) {
   const tokens = getActorTokens(item.parent);
   if (!tokens.length) return;
   const hasAura = item.effects.some(e => e.type === "auraeffects.aura");
-  if (!checkActiveGM(hasAura || aurasInvolved(tokens))) return;
+  if (!checkActiveGM(hasAura)) return;
   // Also without an aura on the item: its effects may change statuses which the actor's own auras check
   scheduleActorRefresh(item.parent);
 }

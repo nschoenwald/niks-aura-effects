@@ -2,6 +2,10 @@
 
 All notable changes to Nik's Aura Effects are documented in this file.
 
+## [14.9.3] — 2026-11-30
+### Fixed
+- **No GM warning for normal effects**: Players no longer get the "Aura Effects will not attempt to function without a GM logged in" warning when they toggle, add or remove an effect that isn't an aura, change an item without an aura, or edit their character while near an aura. It still shows when an aura itself changes or a token moves on a scene with auras.
+
 ## [14.9.2] — 2026-11-30
 ### Changed
 - **Foundry 14.371**: Verified with Foundry 14.371. Nothing else changes.
