@@ -2,6 +2,11 @@
 
 All notable changes to Nik's Aura Effects are documented in this file.
 
+## [14.9.4] — 2026-12-07
+### Fixed
+- **Auras as applied effects (D&D 5e)**: Aura effects on an item can now be picked as "Applied Effects" in its activities (attack, save, utility and others), as normal effects can. This also covers activity types added by other modules.
+- **Convert to Aura and Revert**: Turning an effect into an aura and back no longer risks failing or losing the effect's settings because of a Foundry bug with changing an effect's type.
+
 ## [14.9.3] — 2026-11-30
 ### Fixed
 - **No GM warning for normal effects**: Players no longer get the "Aura Effects will not attempt to function without a GM logged in" warning when they toggle, add or remove an effect that isn't an aura, change an item without an aura, or edit their character while near an aura. It still shows when an aura itself changes or a token moves on a scene with auras.

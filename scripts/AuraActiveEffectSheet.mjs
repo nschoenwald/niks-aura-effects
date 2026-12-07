@@ -42,7 +42,9 @@ export default function AuraActiveEffectSheetMixin(ActiveEffectSheet) {
       foundry.utils.setProperty(updates, "flags.auraeffects", _del);
       // Keep any unsaved edits from the form on top of the stored system data
       updates.system = _replace(foundry.utils.mergeObject(this.document.toObject().system, getFormSystemData(updates), { inplace: false }));
-      this.document.update(updates);
+      // Core validates `system` against the current type if it comes before `type` in the update, so put `type` first.
+      // TODO: Simplify once https://github.com/foundryvtt/foundryvtt/issues/15036 is fixed
+      this.document.update({ type: updates.type, ...updates });
     }
 
     // dnd5e 6.0-specific overrides (until maybe system-side change?)

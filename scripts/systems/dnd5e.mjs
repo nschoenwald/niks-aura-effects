@@ -258,6 +258,19 @@ export function registerDnd5eHooks() {
   Hooks.on("createActiveEffect", onAdditionEffectChange);
   Hooks.on("updateActiveEffect", onAdditionEffectChange);
   Hooks.on("deleteActiveEffect", onAdditionEffectChange);
+  // In "ready", so activity types added by other modules are covered too
+  Hooks.once("ready", allowAurasAsAppliedEffects);
+}
+
+/**
+ * Let aura effects be picked as "Applied Effects" of every activity type that accepts normal effects. dnd5e only
+ * offers effect types listed in the activity's `effects.element.supportedTypes`, which is `base` by default.
+ */
+function allowAurasAsAppliedEffects() {
+  for (const activityType of Object.values(CONFIG.DND5E.activityTypes)) {
+    const elementField = activityType.documentClass?.schema.getField("effects.element");
+    if (elementField?.supportedTypes?.has("base")) elementField.supportedTypes.add("auraeffects.aura");
+  }
 }
 
 export function registerDnd5eSettings() {

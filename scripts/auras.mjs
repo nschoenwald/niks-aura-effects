@@ -503,7 +503,9 @@ function injectAuraButton(app, html) {
       ...getFormSystemData(updates),
       showRadius: game.settings.get("auraeffects", "defaultVisibility")
     }, { inplace: false }));
-    return app.document.update(updates);
+    // Core validates `system` against the current type if it comes before `type` in the update, so put `type` first.
+    // TODO: Simplify once https://github.com/foundryvtt/foundryvtt/issues/15036 is fixed
+    return app.document.update({ type: updates.type, ...updates });
   });
 }
 
