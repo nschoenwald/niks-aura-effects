@@ -573,7 +573,36 @@ function registerAuraSheet() {
   });
 }
 
+/**
+ * Don't let aura regions trigger core's "deleting a Token that has a Region attached to it" warning on the Delete key.
+ * Aura regions belong to the token's auras and are recreated whenever needed. Core still warns about any other attached
+ * region and about combatants. Core's check runs synchronously before its dialog, so the aura regions are taken out of
+ * the tokens' attachment sets for that call only and put back right after it.
+ */
+function patchTokenDeleteWarning() {
+  const TokenLayer = foundry.canvas.layers.TokenLayer;
+  const confirmDeleteKey = TokenLayer.prototype._confirmDeleteKey;
+  TokenLayer.prototype._confirmDeleteKey = function(documents) {
+    const hidden = [];
+    for (const token of documents) {
+      const regions = token.attachments?.regions;
+      if (!regions) continue;
+      for (const region of regions) {
+        if (region.getFlag("auraeffects", "origin")) hidden.push([regions, region]);
+      }
+    }
+    if (!hidden.length) return confirmDeleteKey.call(this, documents);
+    for (const [regions, region] of hidden) regions.delete(region);
+    try {
+      return confirmDeleteKey.call(this, documents);
+    } finally {
+      for (const [regions, region] of hidden) regions.add(region);
+    }
+  };
+}
+
 Hooks.once("init", () => {
+  patchTokenDeleteWarning();
   registerHooks();
   registerQueries();
   registerAuraType();

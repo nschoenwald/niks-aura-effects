@@ -2,6 +2,10 @@
 
 All notable changes to Nik's Aura Effects are documented in this file.
 
+## [14.9.5] — 2026-12-10
+### Changed
+- **No region warning for auras when deleting tokens**: Deleting a token with the Delete key no longer warns that it has a region attached to it when the only attached regions are its aura areas. Other attached regions, and tokens in combat, still ask for confirmation.
+
 ## [14.9.4] — 2026-12-07
 ### Fixed
 - **Auras as applied effects (D&D 5e)**: Aura effects on an item can now be picked as "Applied Effects" in its activities (attack, save, utility and others), as normal effects can. This also covers activity types added by other modules.

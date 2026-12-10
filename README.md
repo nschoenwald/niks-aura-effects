@@ -20,6 +20,7 @@ Active effects that radiate from a token and apply to other tokens nearby, for *
 - **Effect icons**: Copies of an aura on other tokens always show their icon on the token and in the effect tray, unless the aura's icon setting is **Never**. The source actor's own copy (auras that also affect the source) stays hidden.
 - **Smooth movement**: When a token moves into or out of an aura, the effect changes once the token arrives, not while it is still moving, so the movement doesn't stutter. Removing one aura and applying another happens in one step.
 - **Light on busy turns**: Several changes to a creature in a row (damage, item uses, effects) are checked together once they're done, about a tenth of a second later, instead of once per change.
+- **Deleting tokens**: Deleting a token with the Delete key doesn't warn about attached regions when the only attached regions are its aura areas. Other attached regions, and tokens in combat, still ask for confirmation.
 - **Live updates**: Editing an aura, changing the actor, or equipping and unequipping items updates the aura and the copies already applied. Auras on items that aren't equipped (or not attuned, where required) are off.
 
 ### Which scenes count
