@@ -1,9 +1,9 @@
 {
   "id": "auraeffects",
   "title": "Nik's Aura Effects",
-  "version": "14.9.5",
+  "version": "14.10.0",
   "compatibility": {
-    "minimum": "14",
+    "minimum": "14.371",
     "verified": "14.371",
     "maximum": "14"
   },

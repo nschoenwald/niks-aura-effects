@@ -1,3 +1,4 @@
+import { REGION_DISPLAY_TWEAKS_ID } from "./constants.mjs";
 import { getExtendedParts, getExtendedTabs, getFormSystemData } from "./helpers.mjs";
 /** @import ActiveEffectConfig from "@client/applications/sheets/active-effect-config.mjs"; */
 
@@ -30,7 +31,9 @@ export default function AuraActiveEffectSheetMixin(ActiveEffectSheet) {
       if (id === "aura") {
         context = foundry.utils.mergeObject(context, {
           auraFields: this.document.system.schema.fields,
-          isDAEEnabled: game.modules.get("dae")?.active
+          isDAEEnabled: game.modules.get("dae")?.active,
+          regionDisplayFields: this.document.system.schema.fields.regionDisplay.fields,
+          regionDisplayTweaks: game.modules.get(REGION_DISPLAY_TWEAKS_ID)?.active
         }, { inplace: false });
       }
       return context;

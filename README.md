@@ -120,6 +120,7 @@ await game.modules.get("auraeffects").api.configureAutoAuras(game.actors.getName
 ## 🤝 Compatibility
 
 - **Game systems**: System-agnostic. D&D 5e: paladin features, creature traits and aura spells set themselves up (see above), auras applied by a transformed actor are cleaned up when it transforms or reverts, and aura effects can be picked as an activity's Applied Effects.
+- **Region Display Tweaks**: While [Region Display Tweaks](https://github.com/jarrodlombardo/region-display-tweaks) is active, the Aura tab has a "Region Display Tweaks" section to set the opacity of the aura's area and an edge fill (a band along the inside of its edge, optionally without the full fill). The settings are saved on the aura and applied to its area every time it is created or updated, so set them there rather than on the area's region sheet.
 - **Active Auras**: A macro in the module's compendium converts Active Auras effects to Aura Effects.
 - **Macros compendium**: "Migrate from Active Auras" and "Set Up Automatic Auras (D&D 5e)".
 

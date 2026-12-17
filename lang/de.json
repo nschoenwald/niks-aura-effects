@@ -59,6 +59,24 @@
                     "showRadius": {
                         "hint": "Ob die Ausmaße der Aura für alle Spieler angezeigt werden sollen.",
                         "label": "Radius zeigen"
+                    },
+                    "regionDisplay": {
+                        "alpha": {
+                            "hint": "Deckkraft der Füllung und des Randstreifens der Aura, von 0 (unsichtbar) bis 1 (deckend).",
+                            "label": "Deckkraft"
+                        },
+                        "enableEdge": {
+                            "hint": "Füllt einen Streifen entlang der Innenseite des Aurarands.",
+                            "label": "Randfüllung aktivieren"
+                        },
+                        "hideFill": {
+                            "hint": "Nur mit Randfüllung: blendet die normale Füllung der ganzen Fläche aus, sodass nur der Randstreifen bleibt.",
+                            "label": "Regionsfüllung ausblenden"
+                        },
+                        "band": {
+                            "hint": "Nur mit Randfüllung: wie weit der Streifen vom Aurarand nach innen reicht. Bei 0 wird kein Streifen gezeichnet.",
+                            "label": "Streifenbreite"
+                        }
                     }
                 }
             }
@@ -109,7 +127,10 @@
                 "Name": "Jüngste Aura bevorzugen"
             }
         },
-        "SHEETS.AuraActiveEffectSheet": "Aura-Effektbogen"
+        "SHEETS.AuraActiveEffectSheet": "Aura-Effektbogen",
+        "RegionDisplay": {
+            "Legend": "Region Display Tweaks"
+        }
     },
     "EFFECT.TABS": {
         "aura": "Aura"

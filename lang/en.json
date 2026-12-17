@@ -59,6 +59,24 @@
                     "showRadius": {
                         "hint": "Whether to display aura borders for every user.",
                         "label": "Show Radius"
+                    },
+                    "regionDisplay": {
+                        "alpha": {
+                            "hint": "Opacity of the aura's fill and edge band, from 0 (invisible) to 1 (solid).",
+                            "label": "Opacity"
+                        },
+                        "enableEdge": {
+                            "hint": "Fill a band along the inside of the aura's edge.",
+                            "label": "Enable Edge Fill"
+                        },
+                        "hideFill": {
+                            "hint": "Only with edge fill: hide the normal fill of the whole area, leaving only the edge band.",
+                            "label": "Hide Region Fill"
+                        },
+                        "band": {
+                            "hint": "Only with edge fill: how far the band reaches inward from the aura's edge. 0 draws no band.",
+                            "label": "Band Width"
+                        }
                     }
                 }
             }
@@ -109,7 +127,10 @@
                 "Name": "Prefer Most Recent Aura"
             }
         },
-        "SHEETS.AuraActiveEffectSheet": "Aura Active Effect Sheet"
+        "SHEETS.AuraActiveEffectSheet": "Aura Active Effect Sheet",
+        "RegionDisplay": {
+            "Legend": "Region Display Tweaks"
+        }
     },
     "EFFECT.TABS": {
         "aura": "Aura"

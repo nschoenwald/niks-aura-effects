@@ -1,5 +1,6 @@
 /** @import { ActiveEffect, Actor, Scene, TokenDocument } from "@client/documents/_module.mjs" */
 /** @import { RegionData } from "@common/documents/_types.mjs" */
+import { REGION_DISPLAY_TWEAKS_ID } from "./constants.mjs";
 
 // Compiled conditional scripts, keyed by script source
 const compiledScripts = new Map();
@@ -616,6 +617,11 @@ function getRegionDataFromEffect(effect, token) {
     }],
     visibility: effect.system.showRadius ? CONST.REGION_VISIBILITY.ALWAYS : CONST.REGION_VISIBILITY.LAYER_UNLOCKED
   };
+  // Aura regions are recreated whenever needed, so their display settings come from the aura, not the region sheet
+  if (game.modules.get(REGION_DISPLAY_TWEAKS_ID)?.active) {
+    const { alpha, enableEdge, hideFill, band } = effect.system.regionDisplay ?? {};
+    regionData.flags[REGION_DISPLAY_TWEAKS_ID] = { alpha, enableEdge, hideFill, band };
+  }
   return regionData;
 }
 

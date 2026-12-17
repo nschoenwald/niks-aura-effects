@@ -1,7 +1,7 @@
 import { DISPOSITIONS } from "./constants.mjs";
 import { evaluateFormula, getActorTokens } from "./helpers.mjs";
 
-const { BooleanField, ColorField, JavaScriptField, NumberField, StringField } = foundry.data.fields;
+const { BooleanField, ColorField, JavaScriptField, NumberField, SchemaField, StringField } = foundry.data.fields;
 
 export default function AuraActiveEffectDataMixin(ActiveEffectClass) {
   return class AuraActiveEffectData extends ActiveEffectClass {
@@ -39,6 +39,14 @@ export default function AuraActiveEffectDataMixin(ActiveEffectClass) {
         }),
         evaluatePreApply: new BooleanField({ initial: false }),
         overrideName: new StringField({ initial: '' }),
+        // Copied to the aura's region as flags of the Region Display Tweaks module, while it is active.
+        // Initial values match that module's defaults.
+        regionDisplay: new SchemaField({
+          alpha: new NumberField({ required: true, nullable: false, initial: 0.5, min: 0, max: 1, step: 0.05 }),
+          enableEdge: new BooleanField({ initial: false }),
+          hideFill: new BooleanField({ initial: true }),
+          band: new NumberField({ required: true, nullable: false, initial: 15, min: 0, step: 1 })
+        }),
         script: new JavaScriptField(),
         showRadius: new BooleanField({ initial: false })
       }

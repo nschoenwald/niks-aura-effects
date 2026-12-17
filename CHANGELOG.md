@@ -2,6 +2,13 @@
 
 All notable changes to Nik's Aura Effects are documented in this file.
 
+## [14.10.0] — 2026-12-17
+### Added
+- **Region Display Tweaks**: With the Region Display Tweaks module active, the Aura tab of an aura effect gets a "Region Display Tweaks" section: the opacity of the aura's area, and an edge fill that highlights only a band along the inside of the aura's edge. These settings belong to the aura, so they stay when its area is recreated (for example when the aura is turned off and on, or the token moves to another scene). Changes made on the aura area's own region sheet are replaced by the aura's settings.
+
+### Changed
+- **Foundry 14.371**: The module now needs at least Foundry 14.371.
+
 ## [14.9.5] — 2026-12-10
 ### Changed
 - **No region warning for auras when deleting tokens**: Deleting a token with the Delete key no longer warns that it has a region attached to it when the only attached regions are its aura areas. Other attached regions, and tokens in combat, still ask for confirmation.
