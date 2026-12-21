@@ -2,6 +2,13 @@
 
 All notable changes to Nik's Aura Effects are documented in this file.
 
+## [14.11.0] — 2026-12-21
+### Added
+- **Aura of Alacrity (Oath of Glory)**: An ally who loses the paladin's aura during combat, by moving out of it or because the paladin is incapacitated, now keeps the 10 feet of Speed until the end of their next turn, as the rules say. They get an "Aura of Alacrity" effect that ends by itself, and it goes away when they return to the aura or the combat ends. Outside combat the bonus still ends when the ally leaves the aura.
+
+### Changed
+- **Aura of Alacrity (Oath of Glory)**: Now an aura of its own instead of part of the Aura of Protection effect. Allies inside the auras of two paladins get the Speed even when the other paladin's Aura of Protection is the stronger one. The paladin's own +10 feet comes from the feature again and no longer drops while the paladin is incapacitated. Existing Oath of Glory paladins are updated when a GM logs in after updating.
+
 ## [14.10.0] — 2026-12-17
 ### Added
 - **Region Display Tweaks**: With the Region Display Tweaks module active, the Aura tab of an aura effect gets a "Region Display Tweaks" section: the opacity of the aura's area, and an edge fill that highlights only a band along the inside of the aura's edge. These settings belong to the aura, so they stay when its area is recreated (for example when the aura is turned off and on, or the token moves to another scene). Changes made on the aura area's own region sheet are replaced by the aura's settings.

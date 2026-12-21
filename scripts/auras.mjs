@@ -1,7 +1,7 @@
 import AuraActiveEffectDataMixin from "./AuraActiveEffectData.mjs";
 import AuraActiveEffectSheetMixin from "./AuraActiveEffectSheet.mjs";
 import { auraShouldApply, canReceiveAuras, getActorTokens, getAuraRegions, getFormSystemData, getHomeScene, getLiveScenes, refreshAllAuras, refreshConditionalAuras, removeAndReplaceAuras, syncAppliedAuras, updateAllAuraRegions } from "./helpers.mjs";
-import { applyAuraEffects, deleteEffects, modifyAuras, refreshLiveScenesQuery, scheduleLiveScenesRefresh, updateAppliedEffects, updateRegionsForToken } from "./queries.mjs";
+import { applyAuraEffects, deleteEffects, deleteLingeringEffects, modifyAuras, refreshLiveScenesQuery, scheduleLiveScenesRefresh, updateAppliedEffects, updateRegionsForToken } from "./queries.mjs";
 import { registerSettings } from "./settings.mjs";
 import { migrate } from "./migrations.mjs";
 import { api } from "./api.mjs";
@@ -472,6 +472,33 @@ async function updateCombat(combat, updates, options, userId) {
 }
 
 /**
+ * Delete a lingering effect (e.g. Aura of Alacrity's Speed after leaving the aura) once it expired. The active GM marks
+ * effects as expired (CONFIG.ActiveEffect.expiryAction "update"), which would leave it on the actor, suppressed.
+ * @param {ActiveEffect} effect     The effect being updated
+ * @param {Object} updates          The updates
+ */
+function deleteExpiredLinger(effect, updates) {
+  if (!game.user.isActiveGM || !effect.getFlag("auraeffects", "lingerFrom")) return;
+  if (updates.duration?.expired !== true) return;
+  deleteLingeringEffects({ effectUuids: [effect.uuid] }).catch(err => console.error(err));
+}
+
+/**
+ * Delete the lingering effects of a combat's combatants once the combat ends: they only last until a turn ends
+ * @param {Combat} combat   The combat being deleted
+ */
+function deleteCombatLingers(combat) {
+  if (!game.user.isActiveGM) return;
+  const effectUuids = [];
+  for (const combatant of combat.combatants) {
+    for (const effect of combatant.actor?.effects ?? []) {
+      if (effect.getFlag("auraeffects", "lingerFrom")) effectUuids.push(effect.uuid);
+    }
+  }
+  if (effectUuids.length) deleteLingeringEffects({ effectUuids }).catch(err => console.error(err));
+}
+
+/**
  * Injects a button to transform the effect into an "Aura Active Effect" when the AE Config sheet is rendered
  * @param {ActiveEffectConfig} app  The Active Effect Config sheet being rendered
  * @param {HTMLElement} html        The HTML Element
@@ -528,6 +555,8 @@ function registerHooks() {
   Hooks.on("deleteCombatant", addRemoveCombatant);
   Hooks.on("deleteCombat", deleteCombat);
   Hooks.on("updateCombat", updateCombat);
+  Hooks.on("updateActiveEffect", deleteExpiredLinger);
+  Hooks.on("deleteCombat", deleteCombatLingers);
 
   // UI hooks
   Hooks.on("renderActiveEffectConfig", injectAuraButton);

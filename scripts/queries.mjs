@@ -63,6 +63,106 @@ function getDeletionsByParent(effectUuids) {
 }
 
 /**
+ * The parts of an applied aura copy which stay with the actor once the copy is removed in combat
+ * (`flags.auraeffects.linger`, set by system integrations such as Aura of Alacrity). Each part has an `id` and a
+ * `duration`; `name`, `img`, `description`, `changes` and `statuses` default to the copy's own.
+ * @param {ActiveEffect|object} effect    An applied copy, or the data of one
+ * @returns {object[]}
+ */
+function getLingerData(effect) {
+  const linger = foundry.utils.getProperty(effect, "flags.auraeffects.linger");
+  return Array.isArray(linger) ? linger.filter(l => l?.id) : [];
+}
+
+/**
+ * The lingering effects an actor carries for a linger id
+ * @param {Actor} actor
+ * @param {string} id
+ * @returns {ActiveEffect[]}
+ */
+function getLingeringEffects(actor, id) {
+  return actor.effects.filter(e => e.getFlag("auraeffects", "lingerFrom") === id);
+}
+
+/**
+ * The started combat an actor takes part in
+ * @param {Actor} actor
+ * @returns {Combat|undefined}
+ */
+function getActorCombat(actor) {
+  if (game.combat?.started && game.combat.getCombatantsByActor(actor).length) return game.combat;
+  return game.combats.find(c => c.started && c.getCombatantsByActor(actor).length);
+}
+
+/**
+ * Hand off what lingers when applied copies are removed, within the same batch: an actor in combat which loses a copy
+ * carrying linger data gets an effect of its own for each part, running until that part's expiry. An actor gaining a
+ * copy with the same part loses the lingering effect again, so the two never add up. Modifies both maps in place.
+ * @param {Map<ClientDocument, Set<string>>} idsByParent  Deletions of the batch
+ * @param {Map<Actor, Object[]>} createsByActor           Creations of the batch
+ */
+function addLingerOperations(idsByParent, createsByActor) {
+  const deleteFrom = (actor, effect) => {
+    if (!idsByParent.has(actor)) idsByParent.set(actor, new Set());
+    idsByParent.get(actor).add(effect.id);
+  };
+
+  // Copies being applied take over from lingering effects of the same parts
+  for (const [actor, data] of createsByActor) {
+    for (const id of new Set(data.flatMap(d => getLingerData(d).map(l => l.id)))) {
+      for (const effect of getLingeringEffects(actor, id)) deleteFrom(actor, effect);
+    }
+  }
+
+  // Copies being removed hand their parts over, unless the actor still has (or gains) a copy with the same part
+  for (const [actor, ids] of Array.from(idsByParent)) {
+    if (!(actor instanceof Actor)) continue;
+    const removed = Array.from(ids, id => actor.effects.get(id)).filter(e => e && isAppliedAura(e));
+    const parts = removed.flatMap(effect => {
+      // The source's own copy: its own feature still gives it the benefit
+      // TODO: For version 3.0, simplify this with the assumption that the old boolean-style fromAura flags are gone
+      const fromAura = effect.getFlag("auraeffects", "fromAura");
+      const sourceUuid = (fromAura === true) ? effect.origin : fromAura;
+      const source = (typeof sourceUuid === "string") ? fromUuidSync(sourceUuid, { strict: false }) : null;
+      if ((source?.actor === actor) || sourceUuid?.startsWith?.(`${actor.uuid}.`)) return [];
+      return getLingerData(effect).map(l => ({ linger: l, copy: effect }));
+    });
+    if (!parts.length) continue;
+    const combat = getActorCombat(actor);
+    if (!combat) continue;
+    const covered = new Set([
+      ...actor.effects.filter(e => isAppliedAura(e) && !ids.has(e.id)).flatMap(e => getLingerData(e).map(l => l.id)),
+      ...(createsByActor.get(actor) ?? []).flatMap(d => getLingerData(d).map(l => l.id))
+    ]);
+    const start = ActiveEffect.implementation.getEffectStart(combat);
+    const data = [];
+    for (const { linger, copy } of parts) {
+      if (covered.has(linger.id)) continue;
+      covered.add(linger.id);
+      // A newer hand-off restarts the timer
+      for (const effect of getLingeringEffects(actor, linger.id)) deleteFrom(actor, effect);
+      data.push({
+        name: linger.name ?? copy.name,
+        img: linger.img ?? copy.img,
+        type: "base",
+        origin: copy.origin,
+        transfer: false,
+        description: linger.description ?? copy._source.description ?? "",
+        statuses: Array.from(linger.statuses ?? copy._source.statuses ?? []),
+        system: { changes: foundry.utils.deepClone(linger.changes ?? copy._source.system?.changes ?? []) },
+        duration: { value: null, units: "seconds", ...foundry.utils.deepClone(linger.duration ?? {}) },
+        start,
+        showIcon: CONST.ACTIVE_EFFECT_SHOW_ICON.ALWAYS,
+        flags: { auraeffects: { lingerFrom: linger.id } }
+      });
+    }
+    if (!data.length) continue;
+    if (!createsByActor.has(actor)) createsByActor.set(actor, []);
+    createsByActor.get(actor).push(...data);
+  }
+}
+
+/**
  * Build the batch operations for deletions and creations. Deletions come first, so a removed copy and its replacement
  * reach every client in one batch.
  * @param {Map<ClientDocument, Set<string>>} idsByParent
@@ -89,7 +189,10 @@ function getBatchOperations(idsByParent, createsByActor = new Map()) {
  */
 async function deleteEffects({ effectUuids }) {
   await gmQueue.add(() => {
-    const batchOperations = getBatchOperations(getDeletionsByParent(effectUuids));
+    const idsByParent = getDeletionsByParent(effectUuids);
+    const createsByActor = new Map();
+    addLingerOperations(idsByParent, createsByActor);
+    const batchOperations = getBatchOperations(idsByParent, createsByActor);
     if (batchOperations.length) return foundry.documents.modifyBatch(batchOperations);
   });
   return true;
@@ -201,6 +304,7 @@ async function modifyAuras({ remove = [], apply = {} } = {}) {
   await gmQueue.add(() => {
     const idsByParent = getDeletionsByParent(remove);
     const createsByActor = getCreations(apply, idsByParent);
+    addLingerOperations(idsByParent, createsByActor);
     const batchOperations = getBatchOperations(idsByParent, createsByActor);
     if (batchOperations.length) return foundry.documents.modifyBatch(batchOperations);
   });
@@ -280,8 +384,31 @@ async function updateRegionsForToken({ tokenUuid } = {}) {
   return true;
 }
 
+/**
+ * Delete lingering effects, for the active GM: those which expired, or all on the given actors (their combat ended)
+ * @param {Object} data
+ * @param {string[]} [data.effectUuids]   Lingering effects to delete
+ * @returns {Promise<boolean>}            true
+ */
+async function deleteLingeringEffects({ effectUuids = [] } = {}) {
+  await gmQueue.add(() => {
+    const idsByParent = new Map();
+    for (const uuid of new Set(Array.isArray(effectUuids) ? effectUuids : [])) {
+      const effect = fromUuidSync(uuid, { strict: false });
+      if (!(effect instanceof ActiveEffect) || !effect.getFlag("auraeffects", "lingerFrom")) continue;
+      if (!(effect.parent instanceof Actor) || !effect.parent.effects.has(effect.id)) continue;
+      if (!idsByParent.has(effect.parent)) idsByParent.set(effect.parent, new Set());
+      idsByParent.get(effect.parent).add(effect.id);
+    }
+    const batchOperations = getBatchOperations(idsByParent);
+    if (batchOperations.length) return foundry.documents.modifyBatch(batchOperations);
+  });
+  return true;
+}
+
 export {
   applyAuraEffects,
+  deleteLingeringEffects,
   deleteEffects,
   modifyAuras,
   refreshLiveScenesQuery,

@@ -65,6 +65,9 @@ const hasChange = (effect, pattern) => (effect.system?.changes ?? []).some(c => 
  * @property {object[]} [fill]                       Changes for matching effects which come without any.
  * @property {boolean} [dropStatuses]                Remove statuses from matching effects (they would be applied).
  * @property {RegExp} [dropChanges]                  Remove changes whose key matches.
+ * @property {{ expiry: string }} [linger]           `aura` only: a creature which loses the aura in combat keeps its
+ *                                                   benefits as an effect of its own until this expiry event (e.g.
+ *                                                   dnd5e's `targetEnd`); see addLingerOperations in queries.mjs
  * @property {string|number} [distance]              `PROTECTION`, or the distance used when the item has no area
  * @property {number} [disposition]                  DISPOSITIONS value, default FRIENDLY
  * @property {boolean} [applyToSelf]                 Default true
@@ -106,11 +109,21 @@ const AUTO_AURAS = {
   },
   "aura-of-courage": { paladin: true, effects: [{ mode: "merge", create: { changes: [add("system.traits.ci.value", "frightened")] } }] },
   "aura-of-devotion": { paladin: true, effects: [{ mode: "merge", create: { changes: [add("system.traits.ci.value", "charmed")] } }] },
-  // Player's Handbook, Oath of Glory: allies in the aura get the paladin's Speed bonus. The rules keep it until the end of
-  // their next turn once they enter or start their turn there; the aura gives it while they are inside
+  // Player's Handbook, Oath of Glory. The paladin's own +10 feet stays the feature's own effect, which works while the
+  // aura is inactive too. Allies get it from an aura of its own, not merged into the Aura of Protection: the rule that a
+  // creature benefits from only one Aura of Protection doesn't limit it. The rules keep it until the end of their next
+  // turn once they enter or start their turn there: the aura gives it while they are inside, and an ally who loses the
+  // aura in combat keeps it until the end of their next turn (dnd5e's "end of target's turn" skips the turn the effect
+  // starts on), which is the same turn the rules arrive at. Matches only the aura it creates, never the PHB effect.
   "aura-of-alacrity": {
     paladin: true,
-    effects: [{ mode: "merge", create: { changes: [add("system.attributes.movement.bonus", "10")] } }]
+    effects: [{
+      ...PALADIN_AURA,
+      applyToSelf: false,
+      match: e => e.type === "auraeffects.aura",
+      linger: { expiry: "targetEnd" },
+      create: { changes: [add("system.attributes.movement.bonus", "10")], description: true }
+    }]
   },
   // Player's Handbook, Oath of the Ancients
   "aura-of-warding": {
@@ -466,6 +479,9 @@ function configureAutoAuraData(itemData, feature, actor) {
         system: { changes: (!changes.length && effectRule.fill) ? foundry.utils.deepClone(effectRule.fill) : changes },
         flags: { auraeffects: { [flagKey]: feature } }
       };
+      // Set here too: refreshAutoAuraEffect only records generated values an effect without a record already has
+      const linger = getLingerFlag(effectRule, feature);
+      if (linger) update.flags.auraeffects.linger = linger;
       if (effectRule.dropStatuses) update.statuses = [];
       if (isAura) {
         update.type = "auraeffects.aura";
@@ -493,7 +509,11 @@ function configureAutoAuraData(itemData, feature, actor) {
         },
         flags: {
           ...foundry.utils.deepClone(effectRule.create.flags ?? {}),
-          auraeffects: { [flagKey]: feature, ...(isAura ? { originalType: "base" } : {}) }
+          auraeffects: {
+            [flagKey]: feature,
+            ...(isAura ? { originalType: "base" } : {}),
+            ...(getLingerFlag(effectRule, feature) ? { linger: getLingerFlag(effectRule, feature) } : {})
+          }
         }
       };
       effects.push(effect);
@@ -512,6 +532,15 @@ function configureAutoAuraData(itemData, feature, actor) {
   // Automatic auras set up earlier (or just now): bring what this module generated up to date with the rules
   for (const effect of effects) {
     if (!effect.flags?.auraeffects?.[flagKey] || (effect.type === "enchantment")) continue;
+    // A merge carrier of a feature which no longer merges (Aura of Alacrity before 14.11.0) becomes the feature's own
+    // always-on effect again, as it was before the merge took it over
+    if ((effect.type !== "auraeffects.aura") && !rule.effects.some(r => r.mode === "merge")) {
+      effect.transfer = true;
+      delete effect.flags.auraeffects[flagKey];
+      delete effect.flags.auraeffects.autoAuraState;
+      if (!converted.includes(effect)) converted.push(effect);
+      continue;
+    }
     if (refreshAutoAuraEffect(effect, rule, feature, itemData, actor) && !converted.includes(effect)
       && !created.includes(effect)) converted.push(effect);
   }
@@ -642,7 +671,21 @@ function getGeneratedValues(effectRule, feature, itemData, actor, source) {
     }
     if (effectRule.dropStatuses) values.statuses = [];
   }
+  const linger = getLingerFlag(effectRule, feature);
+  if (linger) foundry.utils.setProperty(values, "flags.auraeffects.linger", linger);
   return foundry.utils.flattenObject(values);
+}
+
+/**
+ * The `flags.auraeffects.linger` of an aura set up by a rule with `linger`: what a creature keeps after losing the
+ * aura in combat, the applied copy's own changes, statuses, name and description
+ * @param {AutoAuraEffectRule} effectRule
+ * @param {string} feature                The item's identifier
+ * @returns {object[]|null}
+ */
+function getLingerFlag(effectRule, feature) {
+  if (!effectRule.linger || (effectRule.mode === "merge")) return null;
+  return [{ id: feature, duration: { ...effectRule.linger } }];
 }
 
 /**
@@ -761,8 +804,9 @@ function getAdditions(itemsData) {
   const additions = [];
   for (const itemData of itemsData) {
     if (areEffectsSuppressed(itemData)) continue;
+    // Only effects a merge rule covers: a carrier left from older rules (Aura of Alacrity before 14.11.0) isn't one
     const effects = (itemData.effects ?? []).filter(e => (e.type !== "auraeffects.aura") && !e.transfer && !e.disabled
-      && e.flags?.auraeffects?.paladinAura);
+      && e.flags?.auraeffects?.paladinAura && (getEffectRule(AUTO_AURAS[e.flags.auraeffects.paladinAura] ?? { effects: [] }, e)?.mode === "merge"));
     if (!effects.length) continue;
     const rule = AUTO_AURAS[effects[0].flags.auraeffects.paladinAura];
     const description = (rule?.itemText === false) ? "" : (itemData.system?.description?.value ?? "");
