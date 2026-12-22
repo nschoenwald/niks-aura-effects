@@ -1,4 +1,9 @@
-import { scheduleLiveScenesRefresh } from "./queries.mjs";
+import { scheduleLiveScenesRefresh } from "./refresh.mjs";
+
+/** Rebuild the aura regions on the scenes in play with a changed setting */
+function refreshRegions() {
+  if (game.user.isActiveGM) scheduleLiveScenesRefresh();
+}
 
 export function registerSettings() {
   game.settings.register("auraeffects", "preferLatest", {
@@ -51,7 +56,8 @@ export function registerSettings() {
       shapes: "REGION.HIGHLIGHT_MODES.shapes.label",
       coverage: "REGION.HIGHLIGHT_MODES.coverage.label"
     },
-    default: "coverage"
+    default: "coverage",
+    onChange: refreshRegions
   });
   game.settings.register("auraeffects", "ignoreElevation", {
     name: "AURAEFFECTS.SETTINGS.IgnoreElevation.Name",
@@ -60,9 +66,6 @@ export function registerSettings() {
     config: true,
     type: Boolean,
     default: false,
-    // Rebuild the aura regions on the scenes in play with the new elevation range
-    onChange: () => {
-      if (game.user.isActiveGM) scheduleLiveScenesRefresh();
-    }
+    onChange: refreshRegions
   });
 }

@@ -1,3 +1,5 @@
+import { REGION_DISPLAY_TWEAKS_ID } from "./constants.mjs";
+
 export async function migrate() {
   const sortedMigrations = Object.entries(migrations).sort((a, b) => {
     return foundry.utils.isNewerVersion(b[0], a[0]) ? -1 : 1;
@@ -40,6 +42,10 @@ const migrations = {
   "14.7.5": {
     alert: true,
     migrateFunction: setUpAutoAuras
+  },
+  "14.12.0": {
+    alert: false,
+    migrateFunction: moveRegionDisplay
   }
 }
 
@@ -48,11 +54,11 @@ const migrations = {
  * macro does.
  * Items added since 14.5.0 are set up when they're created, but spells and features that actors already had stayed
  * plain effects until someone ran the macro. Respects the Automatic Auras setting. Also brings automatic auras set up
- * earlier up to date (see refreshAutoAuraEffect in systems/dnd5e.mjs).
+ * earlier up to date (see refreshAutoAuraEffect in systems/dnd5e/setup.mjs).
  */
 async function setUpAutoAuras() {
   if (game.system.id !== "dnd5e") return;
-  const { setUpWorldAutoAuras } = await import("./systems/dnd5e.mjs");
+  const { setUpWorldAutoAuras } = await import("./systems/dnd5e/setup.mjs");
   await setUpWorldAutoAuras();
 }
 
@@ -73,5 +79,33 @@ async function showAppliedAuraIcons() {
       return fromUuidSync(origin, { strict: false })?.actor !== actor;
     }).map(e => ({ _id: e.id, showIcon: ALWAYS }));
     if (updates.length) await actor.updateEmbeddedDocuments("ActiveEffect", updates, { animate: false }).catch(err => console.error(err));
+  }
+}
+
+/**
+ * Move customized Region Display Tweaks settings from `system.regionDisplay` (14.10.0, 14.11.0) to the flags upstream
+ * Aura Effects uses. Unlinked tokens and compendiums are left alone: writing to a token's inherited items would copy
+ * them into the token, and getRegionFlags still reads the old place.
+ */
+async function moveRegionDisplay() {
+  const migrateParent = async parent => {
+    const updates = [];
+    for (const effect of parent.effects) {
+      const legacy = (effect.type === "auraeffects.aura") ? effect._source.system.regionDisplay : null;
+      if (!legacy) continue;
+      const fields = effect.system.schema.fields.regionDisplay.fields;
+      if (Object.entries(legacy).every(([key, value]) => fields[key]?.initial === value)) continue;
+      updates.push({
+        _id: effect.id,
+        flags: { auraeffects: { regionFlags: { [REGION_DISPLAY_TWEAKS_ID]: { ...legacy } } } },
+        system: { regionDisplay: null }
+      });
+    }
+    if (updates.length) await parent.updateEmbeddedDocuments("ActiveEffect", updates).catch(err => console.error(err));
+  };
+  for (const item of game.items) await migrateParent(item);
+  for (const actor of game.actors) {
+    await migrateParent(actor);
+    for (const item of actor.items) await migrateParent(item);
   }
 }

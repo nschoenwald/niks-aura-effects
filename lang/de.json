@@ -106,10 +106,6 @@
                 "Hint": "Deaktiviert den scrollenden Statustext wenn Auren-Effekte einer Figur hinzugefügt oder entfernt werden.",
                 "Name": "Rollenden Text für Aura-Effekte deaktivieren"
             },
-            "ExactCircles": {
-                "Hint": "Aktiviert werden Auren als perfekte Kreise visualisert, wenn \"Gitter-Diagonalen\" als \"Exakt\" eingestellt sind. (Dies kann zu ungenauen Visualisierungen am Rand von Kreisen führen, besonders mit größeren Radien).",
-                "Name": "Zeige Kreise mit exakten Diagonalen"
-            },
             "HighlightMode": {
                 "Hint": "Legt fest, ob Aura-Regionen ihre wirklichen Formen oder betroffene Gitterflächen hervorheben sollen.",
                 "Name": "Aura Hervorhebungsmodus"

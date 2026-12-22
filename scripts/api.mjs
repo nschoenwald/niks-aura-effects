@@ -1,5 +1,5 @@
 import { DISPOSITIONS } from "./constants.mjs";
-import { configureAutoAuras, configurePaladinAuras } from "./systems/dnd5e.mjs";
+import { configureAutoAuras, configurePaladinAuras } from "./systems/dnd5e/setup.mjs";
 
 /**
  * Migrates Active Auras to Aura Effects on all world actors & items, and all _unlocked_ compendium actors & items
@@ -125,6 +125,8 @@ function getMigratedEffectData(oldEffect, oldSettings) {
     }
     diffEffectData.type = "auraeffects.aura";
     diffEffectData.system = _replace({
+      // The changes and anything else the system stores
+      ...oldEffectData.system,
       applyToSelf: !ignoreSelf,
       collisionType: wallsBlock === "system"
         ? oldSettings.wallsBlock?.[0] ?? ""

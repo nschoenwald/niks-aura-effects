@@ -2,6 +2,30 @@
 
 All notable changes to Nik's Aura Effects are documented in this file.
 
+## [14.12.0] — 2026-12-22
+### Added
+- **Several paladins (D&D 5e)**: Creatures inside the auras of several paladins now get every benefit, each only once. The save bonus comes from the paladin with the highest Charisma; resistances, immunities and Speed come from whichever paladin has them. With an Oath of the Ancients and an Oath of Glory paladin, allies get both the resistances and the Speed.
+
+### Changed
+- **One effect per paladin**: Aura of Alacrity is part of the Aura of Protection effect again, instead of a second aura. Effects on allies are named after their paladin and list only what that paladin gives. Existing paladins are converted when a GM logs in (with "Automatic Auras" on).
+- **Auras are worked out by the GM's client**: The connected GM now notices every change and decides which auras apply, instead of the client of whoever made the change. Auras behave the same no matter who moves, attacks or edits, and there is less traffic between clients.
+- **Conditional scripts of player characters**: When the GM's client needs the result of a script on a player's own character, it asks that player's client. Before, such an aura stayed as it was unless the player made the change.
+- **Region Display Tweaks**: The settings on the Aura tab are now stored in the same place as in the original Aura Effects module. Settings in the world are moved over automatically.
+- **Prefer Most Recent Aura**: An equally good aura replaces the applied one only when a token enters its area.
+
+### Fixed
+- **Bonuses follow the source**: When the creature with the aura changes (a paladin's Charisma, for example), copies already applied to others get the new value, and the best aura is picked again.
+- **Changing sides**: Changing the disposition of a token with an aura now updates who gets the aura.
+- **Auras swapping every turn**: With "Prefer Most Recent Aura", two equally good auras with a condition no longer replace each other every turn.
+- **Expired and suppressed auras**: An aura stops when its effect has expired. In D&D 5e, auras of magical effects also stop while their creature is in an antimagic field.
+- **Quick moves**: Moving in and out of an aura quickly no longer leaves the effect behind.
+- **Aura of Alacrity**: An ally who comes back into the aura while the Speed bonus still lingers gets the aura again. Two Oath of Glory paladins no longer give each other the Speed on top of their own.
+- **Combat only**: These auras no longer depend on which combat the GM is viewing.
+- **Migrating from Active Auras**: The effect's changes are kept. Before, they were lost.
+- **Scenes and players**: Auras are updated when a player disconnects or a scene is deleted, and lingering bonuses end when a combatant is removed from combat.
+- **Aura settings**: Changing "Aura Highlight Mode" updates existing auras right away. Conditional scripts may end with a semicolon or a comment.
+- **Effect sheet**: The Aura tab keeps its scroll position, and the Convert to Aura button no longer shows on sheets you can't edit.
+
 ## [14.11.0] — 2026-12-21
 ### Added
 - **Aura of Alacrity (Oath of Glory)**: An ally who loses the paladin's aura during combat, by moving out of it or because the paladin is incapacitated, now keeps the 10 feet of Speed until the end of their next turn, as the rules say. They get an "Aura of Alacrity" effect that ends by itself, and it goes away when they return to the aura or the combat ends. Outside combat the bonus still ends when the ally leaves the aura.

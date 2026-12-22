@@ -18,13 +18,12 @@
     {{formGroup auraFields.showRadius value=source.system.showRadius rootId=rootId}}
     {{formGroup auraFields.color value=source.system.color rootId=rootId}}
     {{formGroup auraFields.script value=source.system.script rootId=rootId}}
-    {{#if regionDisplayTweaks}}
+    {{#if regionDisplay}}
     <fieldset>
         <legend>{{localize "AURAEFFECTS.RegionDisplay.Legend"}}</legend>
-        {{formGroup regionDisplayFields.alpha value=source.system.regionDisplay.alpha rootId=rootId}}
-        {{formGroup regionDisplayFields.enableEdge value=source.system.regionDisplay.enableEdge rootId=rootId}}
-        {{formGroup regionDisplayFields.hideFill value=source.system.regionDisplay.hideFill rootId=rootId}}
-        {{formGroup regionDisplayFields.band value=source.system.regionDisplay.band units="px" rootId=rootId}}
+        {{#each regionDisplay}}
+            {{formGroup field value=value units=units rootId=@root/rootId}}
+        {{/each}}
     </fieldset>
     {{/if}}
 </section>

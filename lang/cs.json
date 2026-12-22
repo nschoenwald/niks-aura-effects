@@ -88,10 +88,6 @@
                 "Hint": "Zakáže posouvající se text zobrazovaný při přidání/odebrání efektu způsobeného aurou na aktéra tokenu.",
                 "Name": "Zakázat posouvající se text?"
             },
-            "ExactCircles": {
-                "Hint": "Pokud je nastavení \"Grid Diagonals\" nastaveno na \"Exact.\", budou po zaškrtnutí vizualizované aury zobrazovány jako dokonalé kruhy. (Může vést k nepřesné vizualizaci na okrajích kruhů, zejména u větších aur.)",
-                "Name": "Zobrazovat přesné úhlopříčky?"
-            },
             "HighlightMode": {
                 "Hint": "Určuje, zda mají oblasti aur zvýrazňovat skutečné tvary, nebo pokrytá políčka mřížky.",
                 "Name": "Režim zvýraznění aur"

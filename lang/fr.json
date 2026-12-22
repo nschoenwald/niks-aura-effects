@@ -88,10 +88,6 @@
                 "Hint": "Désactive le texte défilant qui apparaît quand des effets d'aura sont ajoutés à l'acteur d'un token ou retirés.",
                 "Name": "Désactiver le texte défilant pour Aura Effects"
             },
-            "ExactCircles": {
-                "Hint": "Si activé, les auras visualisées sont affichées en cercles parfaits lorsque « Diagonales de la grille » est réglé sur « Exactes ». (Cela peut donner une visualisation imprécise aux bords des cercles, surtout avec de grands rayons.)",
-                "Name": "Afficher des cercles avec diagonales exactes"
-            },
             "HighlightMode": {
                 "Hint": "Indique si les régions des auras doivent mettre en évidence les formes réelles ou les cases de grille couvertes.",
                 "Name": "Mode de mise en évidence des auras"

@@ -1,5 +1,6 @@
 import { REGION_DISPLAY_TWEAKS_ID } from "./constants.mjs";
 import { getExtendedParts, getExtendedTabs, getFormSystemData } from "./helpers.mjs";
+import { getRegionFlags } from "./plan.mjs";
 /** @import ActiveEffectConfig from "@client/applications/sheets/active-effect-config.mjs"; */
 
 /**
@@ -8,7 +9,7 @@ import { getExtendedParts, getExtendedTabs, getFormSystemData } from "./helpers.
  * @returns The extended sheet
  */
 export default function AuraActiveEffectSheetMixin(ActiveEffectSheet) {
-  const needs5eWorkaround = (game.system.id === "dnd5e") && foundry.utils.isNewerVersion(game.system.version, 6);
+  const needs5eWorkaround = game.system.id === "dnd5e";
   return class AuraActiveEffectSheet extends ActiveEffectSheet {
     static PARTS = getExtendedParts(super.PARTS);
   
@@ -29,16 +30,28 @@ export default function AuraActiveEffectSheetMixin(ActiveEffectSheet) {
     async _preparePartContext(id, context) {
       context = await super._preparePartContext(id, context);
       if (id === "aura") {
-        context = foundry.utils.mergeObject(context, {
+        Object.assign(context, {
           auraFields: this.document.system.schema.fields,
           isDAEEnabled: game.modules.get("dae")?.active,
-          regionDisplayFields: this.document.system.schema.fields.regionDisplay.fields,
-          regionDisplayTweaks: game.modules.get(REGION_DISPLAY_TWEAKS_ID)?.active
-        }, { inplace: false });
+          regionDisplay: game.modules.get(REGION_DISPLAY_TWEAKS_ID)?.active ? this.#getRegionDisplayFields() : null
+        });
       }
       return context;
     };
   
+    /**
+     * The fields of the Region Display Tweaks section, stored as flags which are copied to the aura's region
+     * @returns {{field: DataField, value: *, units: string}[]}
+     */
+    #getRegionDisplayFields() {
+      const values = getRegionFlags(this.document)[REGION_DISPLAY_TWEAKS_ID] ?? {};
+      return Object.values(this.document.system.schema.fields.regionDisplay.fields).map(({ constructor, options, name, label, hint }) => ({
+        field: new constructor({ ...options, label, hint }, { name: `flags.auraeffects.regionFlags.${REGION_DISPLAY_TWEAKS_ID}.${name}` }),
+        value: values[name] ?? options.initial,
+        units: (name === "band") ? "px" : undefined
+      }));
+    }
+
     static #onRevert() {
       const updates = this._processFormData(null, this.form, new foundry.applications.ux.FormDataExtended(this.form));
       updates.type = this.document.getFlag("auraeffects", "originalType") ?? "base";
@@ -50,7 +63,7 @@ export default function AuraActiveEffectSheetMixin(ActiveEffectSheet) {
       this.document.update({ type: updates.type, ...updates });
     }
 
-    // dnd5e 6.0-specific overrides (until maybe system-side change?)
+    // dnd5e-specific overrides: its sheet reads the prepared changes, which are empty for source auras
 
     async _prepareChangesContext(context, options) {
       if (!needs5eWorkaround) return super._prepareChangesContext(context, options);
